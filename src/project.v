@@ -42,7 +42,7 @@ module tt_um_example (
     wire rst;
     assign rst = !rst_n;
 
-    Square comway(rst, clk, x_select, y_select, write_enable, to_write, state_output, open)
+    Square comway(rst, clk, x_select, y_select, write_enable, to_write, state_output, open);
 
     // All output pins must be assigned. If not used, assign to 0.
     assign uio_out = 0; // unused, tie.
