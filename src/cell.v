@@ -41,11 +41,13 @@ module SquareMemory #(
             for (x = 0; x < N; x = x+1) begin : gen_x
                 wire cell_selected;
                 assign cell_selected = x_select[x] && y_select[y];
-
+                
+                /* verilator lint_off LATCH */
                 always @(*) begin
                     if (write_enable && cell_selected) 
                         memory[x][y] = (to_write);
                 end
+                /* verilator lint_on LATCH */
 
                 assign result[x + y*N] = (memory[x][y] && cell_selected);
             end
