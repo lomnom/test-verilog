@@ -33,6 +33,8 @@ module tt_um_example (
     assign write_enable = ui_in[6];
     assign to_write = ui_in[7];
 
+    assign pause = uio_in[0];
+
     assign uo_out[7:2] = 0;
     wire state_output;
     wire open;
@@ -42,7 +44,9 @@ module tt_um_example (
     wire rst;
     assign rst = !rst_n;
 
-    Square comway(rst, clk, x_select, y_select, write_enable, to_write, state_output, open);
+    wire pause;
+
+    Square comway(rst, clk, x_select, y_select, write_enable, to_write, state_output, open, pause);
 
     // All output pins must be assigned. If not used, assign to 0.
     assign uio_out = 0; // unused, tie.
