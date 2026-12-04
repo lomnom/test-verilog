@@ -1,62 +1,3 @@
-// Conway's game of life implementation
-
-module NextState(
-    input state,
-    input  [3:0] count,
-    output next
-);
-    /*
-    Given the number of neighbours a cell has and it's state,
-    output the cell's state in the subsequent generation.
-    */
-    assign next = (
-        (count == 2'd3)
-        || ((state) && (count == 2'd2))
-    );
-endmodule
-
-module SquareMemory #(
-    parameter N = 8
-)(
-    input [N-1:0] x_select,
-    input [N-1:0] y_select,
-    input write_enable,
-    input to_write,
-    output value_output
-);
-    /*
-    A square matrix of D latches.
-    A cell (x, y) is always selected if x_select[x] and y_select[y] are both 1.
-    value_output is always the or-sum of the values of all selected latches.
-    if write_enable is high, the value stored in the selected latch is always to_write.
-    */
-
-    reg memory [N-1:0][N-1:0]; // memory[x][y] is the register for address (x, y)
-    wire [N*N - 1:0] result; // result[x + y*N] = value of (x, y) if it is selected else 0
-
-    genvar x;
-    genvar y;
-    generate 
-        for (y = 0; y < N; y = y+1) begin : gen_y
-            for (x = 0; x < N; x = x+1) begin : gen_x
-                wire cell_selected;
-                assign cell_selected = x_select[x] && y_select[y];
-                
-                /* verilator lint_off LATCH */
-                always @(*) begin
-                    if (write_enable && cell_selected) 
-                        memory[x][y] = (to_write);
-                end
-                /* verilator lint_on LATCH */
-
-                assign result[x + y*N] = (memory[x][y] && cell_selected);
-            end
-        end
-    endgenerate
-
-    assign value_output = |result;
-endmodule
-
 
 module Square #(
     parameter N = 8
@@ -89,11 +30,6 @@ module Square #(
     // if pause is 1 at the rising edge of the clock cycle right after S_FRESH,
     // that clock cycle will also be S_FRESH -- the open period is extended.
     input pause
-
-    , output reg [2:0] state_after // TODO: ADDED FOR DEBUG
-    , output reg [N-1:0] ptr_x // TODO: ADDED FOR DEBUG
-    , output reg [N-1:0] ptr_y // TODO: ADDED FOR DEBUG
-    , output reg [2:0] neighbour // TODO: ADDED for debug
 );
     /*
     This chip runs a grid of cells of conway's game of life.
@@ -128,8 +64,8 @@ module Square #(
             and wrapping from bottom right to top left.
     ------------ */
     
-    // reg [N-1:0] ptr_x; // TODO: COMMENTED FOR DEBUG
-    // reg [N-1:0] ptr_y; // TODO: COMMENTED FOR DEBUG
+    reg [N-1:0] ptr_x;
+    reg [N-1:0] ptr_y;
 
     // {lowest, ..., highest} and {right, ..., left}
     wire [N-1:0] ptr_up; 
@@ -313,7 +249,7 @@ module Square #(
     and neighbour+1 storing which neighbour we are at.
     */
 
-    // reg [2:0] neighbour; // TODO: Commented for debug
+    reg [2:0] neighbour;
     reg [3:0] neighbours;
 
     /* ------------
@@ -384,7 +320,7 @@ module Square #(
     localparam S_NEIGHBOUR = 3'd3;
     localparam S_COMMIT = 3'd4;
 
-    // wire [2:0] state_after; // TODO: COMMENTED FOR DEBUG
+    wire [2:0] state_after;
     
     always @(*) begin
         state_after = S_RESET; // Should never happen.
