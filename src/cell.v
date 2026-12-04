@@ -378,7 +378,7 @@ module Square #(
     localparam S_NEIGHBOUR = 3'd3;
     localparam S_COMMIT = 3'd4;
 
-    wire [2:0] state_after;
+    reg [2:0] state_after;
     
     always @(*) begin
         state_after = S_RESET; // Should never happen.
